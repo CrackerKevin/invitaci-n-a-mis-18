@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis 18 - Quinta Bernal</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --neon: #00f2ff; --pink: #ff007f; --gold: #ffd700; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Impact', sans-serif; background: #000; color: white; }
+
+        #main-container { height: 400vh; transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1); }
+        .section { height: 100vh; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-sizing: border-box; background-size: cover; background-position: center; }
+
+        /* FONDOS PERSONALIZADOS */
+        .portada { background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('foto.jpeg'); }
+        .detalles { background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('pestaña2ar.jpg'); }
+        .musico-section { background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('pestaña3ar.jpg'); }
+        .regalo-section { background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('pestaña4ar.jpg'); }
+
+        #overlay-18 { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; z-index: 1000; pointer-events: none; }
+        .numero-18 { font-size: 15rem; color: white; text-shadow: 0 0 20px var(--neon), 0 0 50px var(--pink); transform: scale(0) rotateY(180deg); }
+        @keyframes volar18 { 0% { transform: scale(0) rotateY(180deg); opacity: 0; } 50% { transform: scale(1.2) rotateY(0deg); opacity: 1; } 100% { transform: scale(6) rotateY(0deg); opacity: 0; } }
+
+        .neon-box { position: relative; display: flex; justify-content: center; align-items: center; background: #000; border-radius: 15px; overflow: hidden; margin: 8px; text-decoration: none; border: none; cursor: pointer; width: 280px; flex-shrink: 0; }
+        .neon-box::before { content: ''; position: absolute; width: 150%; height: 500%; background: linear-gradient(var(--neon), var(--pink), var(--neon)); animation: girar 3s linear infinite; }
+        .neon-box::after { content: ''; position: absolute; inset: 4px; background: #000; border-radius: 11px; z-index: 0; }
+        .content { position: relative; z-index: 1; padding: 12px; color: white; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        @keyframes girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .quinta-bernal {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #fff 0%, var(--neon) 50%, #fff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.8));
+            letter-spacing: 5px;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .regalo-titulo {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #fff, #ffd700, #fff, #ff007f);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: brilloGiro 3s linear infinite;
+            filter: drop-shadow(0 0 15px var(--gold));
+            margin-bottom: 20px;
+        }
+
+        #contador { display: flex; justify-content: center; gap: 5px; align-items: center; }
+        .time-unit { background: rgba(0, 0, 0, 0.6); padding: 5px; border-radius: 8px; min-width: 50px; border: 1px solid var(--neon); }
+        .time-val { font-size: 1.5rem; color: var(--neon); text-shadow: 0 0 10px var(--neon); display: block; }
+        .time-label { font-size: 0.5rem; color: #fff; }
+
+        #video-panel { display: none; width: 260px; max-height: 35vh; margin: 10px 0; overflow: hidden; }
+        video { border-radius: 15px; box-shadow: 0 0 20px var(--pink); width: 100%; max-height: 100%; }
+
+        .wrapper-detalles { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        .foto-musico { width: 240px; height: 240px; border-radius: 20px; border: 3px solid #fff; box-shadow: 0 0 20px var(--neon); object-fit: cover; margin: 15px 0; }
+        .no-faltes { font-size: 3rem; color: #fff; text-shadow: 0 0 10px var(--neon), 0 0 40px var(--pink); animation: pulse 1.5s infinite; margin-bottom: 10px; }
+        
+        .nota-consumo { font-family: sans-serif; font-size: 0.8rem; color: #fff; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 10px; width: 85%; }
+        .traje-bano { color: var(--neon); font-size: 1rem; margin-top: 10px; text-shadow: 0 0 10px var(--neon); font-weight: bold; }
+        
+        /* NUEVO ESTILO CENA */
+        .neon-cena {
+            font-size: 1.8rem;
+            margin-top: 15px;
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px var(--pink), 0 0 20px var(--neon);
+            animation: pulse 1.5s infinite alternate;
+            border: 2px solid var(--neon);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 0 15px var(--pink), inset 0 0 10px var(--neon);
+        }
+
+        .btn-volver { background: rgba(0,0,0,0.5); border: 1px solid #fff; color: #fff; padding: 8px 18px; border-radius: 30px; margin-top: 15px; cursor: pointer; text-transform: uppercase; font-weight: bold; }
+
+        @keyframes brilloGiro { 0% { background-position: 0%; } 100% { background-position: 300%; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    </style>
+</head>
+<body>
+
+    <div id="overlay-18"> <div class="numero-18" id="num-animado">18</div> </div>
+
+    <div id="main-container">
+        <section class="section portada">
+            <div class="neon-box" style="width: auto; max-width: 90%;">
+                <div class="content"><h1>¡ESTÁS INVITADO A MI CUMPLEAÑOS NÚMERO 18!</h1></div>
+            </div>
+            <button class="neon-box" onclick="iniciarInvitacion()" style="margin-top: 40px; width: 220px;">
+                <div class="content" style="font-size: 1.5rem;">ENTRAR</div>
+            </button>
+        </section>
+
+        <section class="section detalles">
+            <div class="wrapper-detalles">
+                <div class="neon-box" style="width: 320px; margin-bottom: 15px;">
+                    <div class="content">
+                        <div id="contador">
+                            <div class="time-unit"><span class="time-val" id="days">00</span><span class="time-label">DÍAS</span></div>
+                            <div class="dots">:</div>
+                            <div class="time-unit"><span class="time-val" id="hours">00</span><span class="time-label">HRS</span></div>
+                            <div class="dots">:</div>
+                            <div class="time-unit"><span class="time-val" id="minutes">00</span><span class="time-label">MIN</span></div>
+                            <div class="dots">:</div>
+                            <div class="time-unit"><span class="time-val" id="seconds">00</span><span class="time-label">SEG</span></div>
+                        </div>
+                        <div style="font-size: 1rem; color: #fff; letter-spacing: 3px; margin-top: 10px;">7 PM A 1 AM</div>
+                    </div>
+                </div>
+                <a href="https://maps.google.com/?q=28.806263,-105.967743" target="_blank" class="neon-box"><div class="content">📍 GOOGLE MAPS</div></a>
+                <div class="neon-box" onclick="toggleVideo()"><div class="content">🎬 CÓMO LLEGAR (VIDEO)</div></div>
+                <div id="video-panel"><video id="videoUbicacion" controls playsinline muted><source src="ubicacion.mp4" type="video/quicktime"></video></div>
+                <a href="https://wa.me/526141864731?text=CONFIRMO%20MI%20ASISTENCIA" class="neon-box"><div class="content">✅ CONFIRMAR ASISTENCIA</div></a>
+                
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button class="btn-volver" onclick="irASeccion(0)">← VOLVER</button>
+                    <button class="neon-box" onclick="irASeccion(2)" style="width: 150px; margin: 0;"><div class="content" style="color:var(--pink)">SIGUIENTE →</div></button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section musico-section">
+            <div class="wrapper-detalles">
+                <h1 style="font-size: 2.8rem; text-shadow: 0 0 10px var(--neon); margin: 0;">PRIMERA UNION</h1>
+                <img src="musico.jpeg" alt="Músico" class="foto-musico">
+                <div style="font-size: 1.1rem; text-shadow: 0 0 10px var(--pink); color: #fff; width: 85%;">GRUPO QUE ESTARÁ AMENIZANDO EL EVENTO</div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn-volver" onclick="irASeccion(1)">← VOLVER</button>
+                    <button class="neon-box" onclick="irASeccion(3)" style="width: 150px; margin: 0;"><div class="content" style="color:var(--gold)">SIGUIENTE →</div></button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section regalo-section">
+            <div class="wrapper-detalles">
+                <div class="quinta-bernal">QUINTA BERNAL</div>
+                <div class="regalo-titulo">REGALO EN EFECTIVO</div>
+                <div class="no-faltes">NO FALTES</div>
+                <div class="nota-consumo">
+                     Traer su propio consumo. Por seguridad, evitar botellas de vidrio.
+                </div>
+                <div class="traje-bano">🩱 NO OLVIDES TU TRAJE DE BAÑO 🩳</div>
+                
+                <!-- SECCIÓN DE CENA AGREGADA -->
+                <div class="neon-cena">
+                    CENA DE 8:30 PM - 9:30 PM
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn-volver" onclick="irASeccion(2)">← VOLVER</button>
+                    <button class="btn-volver" style="border-color: var(--neon);" onclick="irASeccion(0)">INICIO</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <audio id="musica" loop> <source src="musica.mp3" type="audio/mpeg"> </audio>
+
+    <script>
+        // FECHA CONFIGURADA: 27 de junio de 2026 a las 7:00 PM
+        const targetDate = new Date("June 27, 2026 19:00:00").getTime();
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff > 0) {
+                document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+            } else {
+                document.getElementById("contador").innerHTML = "<div style='color:var(--gold); font-size:1.2rem;'>¡ES HOY!</div>";
+            }
+        }, 1000);
+
+        function iniciarInvitacion() {
+            const music = document.getElementById("musica");
+            music.play().catch(e => console.log("Audio waiting for interaction"));
+            
+            var overlay = document.getElementById("overlay-18");
+            overlay.style.display = "flex";
+            document.getElementById("num-animado").style.animation = "volar18 1.5s forwards";
+            
+            confetti({ 
+                particleCount: 150, 
+                spread: 70, 
+                origin: { y: 0.6 }, 
+                colors: ['#00f2ff', '#ff007f', '#ffffff'] 
+            });
+
+            setTimeout(() => { irASeccion(1); }, 800);
+            setTimeout(() => { overlay.style.display = "none"; }, 2000);
+        }
+
+        function irASeccion(index) {
+            const pos = index * -25;
+            document.getElementById("main-container").style.transform = `translateY(${pos}%)`;
+        }
+
+        function toggleVideo() {
+            var panel = document.getElementById("video-panel");
+            var video = document.getElementById("videoUbicacion");
+            panel.style.display = (panel.style.display === "none" || panel.style.display === "") ? "block" : "none";
+            if(panel.style.display === "block") video.play(); else video.pause();
+        }
+    </script>
+</body>
+</html>
